@@ -6,6 +6,8 @@ The loop: a coding agent drafts the change, opens a PR, CodeRabbit (or a Claude 
 
 Everything here lives in the **product's code repo**, not in this Team OS. The templates are in `.claude/skills/software-factory/templates/`, and `/software-factory` set up copies them over and tailors them.
 
+**If your company runs the Company OS, the company file wins.** Its guardrail render (`make guardrails`) writes `.coderabbit.yaml` and a marked block in `.github/CODEOWNERS` into this repo, and overwrites the team template. Put team-specific risky paths in the company config's `code.team_extra_paths` instead of editing the generated file.
+
 ## The three files that decide what merges
 
 | File | Where | What it decides |
