@@ -1,0 +1,205 @@
+# Signal Theme Registry
+#
+# The shared context library for customer signals. Every signal the team hears
+# (calls, support, in-app feedback, comments, watch drops) lands under one theme
+# here. /software-factory intake writes it. /software-factory prioritize reads it.
+#
+# A theme names the customer's problem in their words. Solutions go in the PRD.
+#
+# Fields
+# - slug: short kebab-case key
+# - problem: one line, the customer's problem
+# - type: bug | ux | feature | question
+# - status: new | ranked | in-build | shipped | watching | closed
+# - feature: feature-index.yaml key, if one exists
+# - accounts: account slugs from portfolio.yaml (revenue comes from their arr_band)
+# - unnamed_accounts: accounts a source mentions that have no portfolio.yaml entry
+# - self_serve_users: count of signals with no named account
+# - signal_count, first_seen, last_seen
+# - ticket: Linear or Airtable ID once created
+# - signals: one entry per signal (date, source, type, account, evidence)
+#   evidence is a file path or link, plus at most one exact, role-attributed quote
+#
+# PII: role-only attribution for customer-side people. No emails. Raw exports
+# stay in factory/intake/raw/ (gitignored).
+#
+# The entries below come from the first /software-factory intake run on this
+# starter kit's synthetic billing example (intake/2026-12-18-intake.md).
+# Replace them with your own on your first run.
+
+themes:
+
+  tier-switch-price-delta:
+    problem: "When upgrading, customers can't tell if they're paying the difference or a whole new charge"
+    type: ux
+    status: ranked
+    feature: billing.credit-usage-dashboard
+    accounts: [example-customer]
+    unnamed_accounts: []
+    self_serve_users: 0
+    signal_count: 3
+    first_seen: 2026-04-15
+    last_seen: 2026-04-22
+    ticket: YOURPROJ/200
+    signals:
+      - date: 2026-04-15
+        source: design-audit
+        type: ux
+        account: null
+        evidence: "design/audits/example-2026-04-15-pricing-page-audit.md (Cliff 1, severity High; the audit cites three customer calls, only one is in the repo)"
+      - date: 2026-04-22
+        source: call
+        type: ux
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/calls/summaries/2026-04-22.md"
+        quote: "Your engineers think we're charging us double. (Their Head of Product)"
+      - date: 2026-04-28
+        source: account-context
+        type: ux
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/account-context.md (UX Findings: raised on three separate calls)"
+
+  per-project-credit-breakdown:
+    problem: "Customers can see credit use per organization but not per project, so they track it in spreadsheets"
+    type: feature
+    status: ranked
+    feature: billing.credit-usage-dashboard
+    accounts: [example-customer]
+    unnamed_accounts: []
+    self_serve_users: 0
+    signal_count: 2
+    first_seen: 2026-04-22
+    last_seen: 2026-04-28
+    ticket: null
+    signals:
+      - date: 2026-04-22
+        source: call
+        type: feature
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/calls/summaries/2026-04-22.md (UX Findings, logged as v2)"
+      - date: 2026-04-28
+        source: account-context
+        type: feature
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/account-context.md (UX Findings)"
+
+  ci-cd-integration:
+    problem: "Customers want deployments wired into their CI/CD pipeline"
+    type: feature
+    status: new
+    feature: null
+    accounts: [example-customer]
+    unnamed_accounts: ["Customer B", "Customer C"]
+    self_serve_users: 0
+    signal_count: 1
+    first_seen: 2026-04-28
+    last_seen: 2026-04-28
+    ticket: null
+    signals:
+      - date: 2026-04-28
+        source: account-context
+        type: feature
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/account-context.md (Strategic Notes: shared by Customer B and Customer C; the feature-index entry it points to doesn't exist)"
+
+  low-balance-email-tone:
+    problem: "The 80% low-balance email reads as alarming to the buyer"
+    type: ux
+    status: ranked
+    feature: billing.credit-usage-dashboard
+    accounts: [example-customer]
+    unnamed_accounts: []
+    self_serve_users: 0
+    signal_count: 1
+    first_seen: 2026-04-28
+    last_seen: 2026-04-28
+    ticket: null
+    signals:
+      - date: 2026-04-28
+        source: account-context
+        type: ux
+        account: example-customer
+        evidence: "product/customers/accounts/example-customer/account-context.md (UX Findings)"
+        quote: "panicky (Their VP of Engineering)"
+
+  upgrade-confirmation-preview:
+    problem: "After confirming an upgrade, customers see a spinner and a toast and don't know what changed"
+    type: ux
+    status: ranked
+    feature: null
+    accounts: []
+    unnamed_accounts: []
+    self_serve_users: 0
+    signal_count: 1
+    first_seen: 2026-04-15
+    last_seen: 2026-04-15
+    ticket: YOURPROJ/201
+    signals:
+      - date: 2026-04-15
+        source: design-audit
+        type: ux
+        account: null
+        evidence: "design/audits/example-2026-04-15-pricing-page-audit.md (Cliff 2, severity Medium)"
+
+  post-upgrade-welcome:
+    problem: "After upgrading, customers land on the dashboard and ask whether the upgrade went through"
+    type: ux
+    status: ranked
+    feature: null
+    accounts: []
+    unnamed_accounts: []
+    self_serve_users: 2
+    signal_count: 1
+    first_seen: 2026-04-15
+    last_seen: 2026-04-15
+    ticket: null
+    signals:
+      - date: 2026-04-15
+        source: design-audit
+        type: ux
+        account: null
+        evidence: "design/audits/example-2026-04-15-pricing-page-audit.md (Cliff 3: heard twice in 30 days, accounts not named)"
+        quote: "did it actually upgrade? (customers, per the audit)"
+
+  credit-runs-out-without-warning:
+    problem: "Customers run out of credits with no warning and cancel"
+    type: feature
+    status: watching
+    feature: billing.credit-usage-dashboard
+    accounts: []
+    unnamed_accounts: []
+    self_serve_users: 0
+    signal_count: 2
+    first_seen: 2026-03-10
+    last_seen: 2026-04-04
+    ticket: null
+    signals:
+      - date: 2026-03-10
+        source: investigation
+        type: feature
+        account: null
+        evidence: "analytics/investigations/billing/2026-03-10-credit-depletion-churn-analysis.md (47% of February churners hit depletion in the prior 14 days; 71% of those got no alert)"
+      - date: 2026-04-04
+        source: experiment
+        type: feature
+        account: null
+        evidence: "analytics/experiments/billing/low-balance-warning-2026-03-05-experiment-results.md (shipped: involuntary churn 2.1% to 1.4%)"
+
+  duplicate-credit-charge:
+    problem: "Customers were charged twice for one credit purchase"
+    type: bug
+    status: watching
+    feature: billing.credit-usage-dashboard
+    accounts: []
+    unnamed_accounts: ["three Pro-tier orgs"]
+    self_serve_users: 0
+    signal_count: 1
+    first_seen: 2026-03-11
+    last_seen: 2026-03-12
+    ticket: null
+    signals:
+      - date: 2026-03-12
+        source: bug-investigation
+        type: bug
+        account: null
+        evidence: "engineering/bug-investigations/billing/bug-03-12-2026-credit-double-charge/investigation-plan.md (fix shipped 2026-03-13, idempotency table)"

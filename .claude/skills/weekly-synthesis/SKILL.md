@@ -52,6 +52,12 @@ Generate a summary of everything that changed in the Team OS repo this week. Pos
 ### Data Engineering
 - **Pipeline plans / RFCs:** {New, by area}
 
+### Software Factory (if `product-development/factory/` is in use)
+- **Intake:** {N new themes, N signals filed}, from the latest `factory/intake/` digest
+- **Ranking:** {top 3 themes above the cut line}, {N stakeholder reviews open}
+- **Watch:** {the 3-numbers table from the latest `factory/watch/weekly/` file}, {drops routed back to intake}
+- **Fix queue:** {N bugs waiting, N PM-drafted PRs open}
+
 ### Team
 - **Retros added:** {List}
 - **New contributors:** {Anyone who made their first commit this week 🎉}

@@ -1,0 +1,45 @@
+# CODEOWNERS (team template). Copy to .github/CODEOWNERS in your product's code repo.
+# /software-factory "Set up" copies it and adds your repo's real risky folders.
+#
+# Based on .github/CODEOWNERS in github.com/aakashg/ship-to-production-kit.
+#
+# What it does: any PR touching a path below needs an approving review from the named owner,
+# once branch protection on main has "Require review from Code Owners" turned on.
+# CodeRabbit can approve everything else. These paths always wait for a human.
+#
+# How to read it: the LAST matching line wins. Keep the catch-alls (**/billing/ and friends) even if the
+# folder doesn't exist yet, so a new one is covered the day it's created.
+#
+# Owners: use GitHub teams, not people, so a vacation doesn't block a hotfix.
+# Each team needs at least two members and write access to the repo, or GitHub ignores the line.
+
+# --- Review and agent rules: whoever owns the factory's guardrails --------------
+/.github/              @your-org/platform
+/.claude/              @your-org/platform
+/CLAUDE.md             @your-org/platform
+/.coderabbit.yaml      @your-org/platform
+
+# --- Infra ---------------------------------------------------------------------
+/infra/                @your-org/platform
+*.tf                   @your-org/platform
+*.tfvars               @your-org/platform
+Dockerfile             @your-org/platform
+
+# --- Auth and secrets -----------------------------------------------------------
+**/auth/               @your-org/security
+**/authn/              @your-org/security
+**/authz/              @your-org/security
+**/secrets/            @your-org/security
+.env*                  @your-org/security
+
+# --- Money -----------------------------------------------------------------------
+**/billing/            @your-org/payments
+**/payments/           @your-org/payments
+
+# --- Data ------------------------------------------------------------------------
+**/migrations/         @your-org/data
+
+# --- REPLACE-WITH-REAL-PATHS ------------------------------------------------------
+# /software-factory adds one line per risky folder it found that the catch-alls above miss.
+# Example: a payments module named after the vendor.
+# /src/modules/stripe/   @your-org/payments

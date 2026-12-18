@@ -15,6 +15,7 @@ All product development artifacts — product, engineering, data engineering, an
 | [data-engineering/CLAUDE.md](data-engineering/CLAUDE.md) | Data pipeline plans and RFCs — organized by product area |
 | [analytics/CLAUDE.md](analytics/CLAUDE.md) | Metrics, queries, schemas, dashboards, experiments, investigations, playbooks |
 | [design/CLAUDE.md](design/CLAUDE.md) | Design rationale (artifacts live in Figma, linked from feature-index) |
+| [factory/CLAUDE.md](factory/CLAUDE.md) | The team's software factory: signals, ranking, PM-eng split, review gates, watch read |
 
 ## Product Areas
 

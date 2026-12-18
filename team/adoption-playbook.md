@@ -82,6 +82,9 @@ After a customer call → /customer-call
 Run /weekly-synthesis (or review if automated)
 Run /freshness-check monthly
 
+### Monday, if you run the software factory (20 minutes)
+`/software-factory watch`, then `/software-factory intake`, then `/software-factory prioritize`. Post the ranking to the signals channel. See Section 12.
+
 ### Launch day (10 minutes)
 Run /feature-launch-gate before shipping
 Resolve any BLOCKED items before deploy
@@ -349,3 +352,64 @@ A Team OS in Kill territory at month 3 isn't worth saving with another sprint of
 - The team has added 1-2 skills or workflows beyond the starter kit
 
 If none of those are happening, the team has a different problem than the Team OS can solve.
+
+---
+
+## 12. The Software Factory
+
+The Team OS already holds the team's context. The software factory puts that context to work. Customer signals come in, the team decides what to build, coding agents build it, and the team watches whether it worked. Then it starts again.
+
+### The loop, in team terms
+
+| Step | What the team does | Where it lives |
+|---|---|---|
+| 1. Strategy | Every signal (support, sales calls, in-app feedback, comments, metric drops) goes to one signals channel and gets filed under a theme | `factory/intake/`, `factory/themes.yaml` |
+| 2. Prioritize | Bugs go straight to a fix queue. Features are ranked by the revenue of the accounts asking. Stakeholders sign off where the config says | `factory/prioritization/` |
+| 3. Prototype | Divergent prototypes, a pick, feedback from real or synthetic users, a human sign-off | `product/PRDs/`, `design/` |
+| 4. Code | Coding agent, PR, CodeRabbit review against the team's constitution, human approval, merge | The product's code repo |
+| 5. Watch | Sentry alerts to one owned channel. The 3 numbers every Monday. Drops go back to Step 1 | `factory/watch/` |
+
+### Who owns what
+
+**The PM runs the factory loop. Eng owns the coding loop.** Everything else follows from that line.
+
+- The PM runs intake, owns the ranking, signs off on prototypes and reads the watch every Monday.
+- Eng owns the coding agents, the review constitution, CODEOWNERS and every merge.
+- A PM can draft fixes for copy, empty states, UI edge cases and logging, with an agent. Eng reviews and merges every one. Auth, billing, migrations, infra and security stay eng-only. The full list is `factory/pm-eng-contract.md`.
+
+Write it down before the first cycle. `factory/working-agreement.md` and `factory/pm-eng-contract.md` are both one page with blanks to fill. The PM and eng lead sign both.
+
+### How to pitch it to eng
+
+Lead with what eng keeps. Engineers worry the PM plus an agent means PRs nobody asked for, touching code nobody wants touched. The answer is in the files:
+
+1. Eng writes the constitution. CodeRabbit reviews every PR against it, and it can never approve a high-risk path.
+2. CODEOWNERS names a human on every risky path. Branch protection makes that binding.
+3. The PM never merges and never deploys.
+4. The PM's fixes stay inside a column eng agreed to, and a check flags any PR that wanders out.
+
+What eng gets: a ranked queue with the evidence attached, fewer "quick asks" in DMs, and a Monday read that shows whether last week's fixes held.
+
+### Rollout, week by week
+
+**Week 1: set up.** Run `/software-factory` and say "set up the factory". It fills the config from your roster, maps the risky paths in your code repo, and installs the constitution and CODEOWNERS on a `factory-gates` branch for eng to review. Create the signals and alerts channels. Sign the working agreement and the contract.
+
+**Week 2: first cycle.** Run intake on what's already in the repo: call summaries, audits, investigations. Run prioritize. Ship one PM-drafted fix from the fix queue end to end, so everyone sees the path once.
+
+**Week 3: connect the watch.** Connect Sentry, PostHog or Amplitude, and Arize if you have AI features. Define the 3 numbers for each watched feature. Run the first watch read. Expect a lot of `NOT CONNECTED` and `NOT DEFINED`. That's the to-do list.
+
+**Week 4: the loop closes.** The first drop from the watch read lands in intake and shows up in the ranking without anyone filing it. That's the moment the factory is running.
+
+### What to look at in a retro
+
+| Signal | Healthy | Stalled |
+|---|---|---|
+| Intake sources connected | 4 or more | Calls only |
+| Stakeholder reviews answered inside the window | Most | The same asks sit for weeks |
+| Fix queue | Shrinks or holds | Grows every week |
+| PM-drafted PRs flagged for leaving the PM column | Rare | Common, so the contract needs a rewrite |
+| Watch drops routed to intake | Every week there's a drop | Never, so the thresholds or the wiring are wrong |
+
+### Startup mode
+
+A 3-person team can run the factory without the ceremony. Keep `factory-config.yaml`, `pm-eng-contract.md` and the weekly watch read. Skip the stakeholder review if there are no stakeholders. Set `prioritize.slots` to what one engineer and their agents can ship in a week.
