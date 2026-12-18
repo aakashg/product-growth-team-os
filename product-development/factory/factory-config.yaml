@@ -1,0 +1,104 @@
+# Software Factory config: one file per team.
+#
+# /software-factory reads this before every mode. "Set up" fills it from the
+# root CLAUDE.md roster and asks for the rest. Anything still in [brackets]
+# shows up under "Still open" in the setup note.
+#
+# Required before intake runs: signals_channel, alerts.channel, alerts.owner,
+# tickets.system, and at least one watch.features entry.
+
+team: "[Team name]"
+last_updated: "[YYYY-MM-DD]"
+
+# --- Owners (see working-agreement.md) -------------------------------------
+owners:
+  factory_loop: "[PM name]"        # runs intake, prioritize, watch
+  coding_loop: "[Eng lead name]"   # owns agents, PRs, review, merge
+  design: "[Designer name]"        # prototype sign-off on UX changes
+
+# --- Step 1: Strategy / intake --------------------------------------------
+# One channel where every signal lands, whatever its source.
+signals_channel: "#[team]-signals"
+
+intake:
+  cadence: weekly                  # weekly | twice-weekly
+  ticket_threshold: 3              # a theme gets a ticket draft at this many signals
+  sources:
+    calls: product-development/product/customers/accounts/*/calls/summaries/
+    support: "[zendesk | intercom | front | csv export in factory/intake/raw/]"
+    in_app_feedback: "[posthog survey | amplitude | pendo | csv export]"
+    comments_social: "[signals_channel | csv export]"
+    audits_and_investigations:
+      - product-development/design/audits/
+      - product-development/analytics/investigations/
+      - product-development/engineering/bug-investigations/
+    watch_drops: product-development/factory/watch/weekly/
+
+tickets:
+  system: "[linear | airtable]"
+  project: "[Linear team key or Airtable base]"
+
+# --- Step 2: Prioritize ---------------------------------------------------
+prioritize:
+  cadence: weekly                  # runs after intake
+  slots: 3                         # how many themes fit in the next cycle
+  revenue_source: product-development/product/customers/accounts/portfolio.yaml
+
+stakeholders:
+  review_window_days: 2            # business days; after this, the PM decides and logs it
+  reviewers:
+    - trigger: "pricing or packaging"
+      who: "[Name, role]"
+    - trigger: "legal, privacy or compliance"
+      who: "[Name, role]"
+    - trigger: "a promise to a named customer"
+      who: "[Account owner from portfolio.yaml]"
+    - trigger: "work owned by another team"
+      who: "[Partner team lead]"
+    - trigger: "touches an eng-only path in pm-eng-contract.md"
+      who: "[Eng lead name]"
+
+# --- Step 4: Code (lives in the product's code repo) -----------------------
+code_repo:
+  path: "[~/repos/your-product]"
+  github: "[org/repo]"
+  reviewer: coderabbit             # coderabbit | claude
+  owners:                          # who CODEOWNERS names for each risky area
+    platform: "@[org]/platform"
+    security: "@[org]/security"
+    payments: "@[org]/payments"
+    data: "@[org]/data"
+  pm_draftable:                    # globs a PM + agent may draft PRs for (PM column of the contract)
+    - "[src/components/**]"
+    - "[src/copy/**]"
+
+# --- Step 5: Watch --------------------------------------------------------
+alerts:
+  channel: "#[team]-alerts"        # Sentry posts here and nowhere else
+  owner: "[Name]"                  # one named person reads every alert
+  rules:
+    - new issue on a watched flow
+    - issue regresses after it was resolved
+
+watch:
+  cadence: monday
+  features:
+    - key: "[feature-index key, e.g. billing.credit-usage-dashboard]"
+      ai_feature: false
+      usage: "[metric name in analytics/metrics/{area}/]"
+      retention: "[metric name]"
+      quality: "[thumbs-down rate for AI features; error rate or tickets per 1K users otherwise]"
+  funnels:
+    - name: "[e.g. upgrade]"
+      tool: "[posthog | amplitude]"
+      steps: ["[step 1]", "[step 2]", "[step 3]"]
+  evals:
+    tool: "[arize | none]"
+    project: "[Arize project name]"
+  bi_dashboard: "[optional: Tableau or Power BI URL]"
+  thresholds:
+    usage_drop_pct: 10
+    retention_drop_points: 5
+    thumbs_down_rise_points: 5
+    eval_drop_points: 5
+    sentry_new_issue_on: ["sign-in", "checkout", "billing"]

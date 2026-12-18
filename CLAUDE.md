@@ -42,6 +42,9 @@ Don't load every CLAUDE.md eagerly. Follow these read orders:
 | *"How do we calculate metric M?"* | `analytics/metrics/{area}/` → linked query → schema only if column-level detail needed |
 | *"Where's the data for X?"* | `analytics/data-catalog.yaml` → schema doc only if needed |
 | *"I'm investigating a production issue right now"* | `engineering/playbooks/incident-response.md` → `engineering/bug-investigations/CLAUDE.md` (search prior incidents) → `analytics/data-catalog.yaml` for the relevant table → `analytics/queries/{area}/` for ready-made SQL |
+| *"What are customers asking for? What are we building next?"* | `product-development/factory/` latest `intake/` digest → latest `prioritization/` ranking → `themes.yaml` for the evidence |
+| *"Can a PM draft this fix, or is it eng-only?"* | `product-development/factory/pm-eng-contract.md` |
+| *"Did last week's fix hold? How are the 3 numbers?"* | `product-development/factory/watch/weekly/{latest}.md` |
 | *"What's the state of my book of business? Top risks today?"* | `customers/accounts/portfolio.yaml` → `/portfolio-pulse --mode=daily` (or weekly / board) → `workflows/cpo-morning-ritual/` for the full daily workflow |
 
 | Area | File | Description |
@@ -64,6 +67,7 @@ Don't load every CLAUDE.md eagerly. Follow these read orders:
 | Data engineering | `product-development/data-engineering/CLAUDE.md` | Pipeline plans and RFCs — by product area |
 | Analytics | `product-development/analytics/CLAUDE.md` | Metrics, queries, schemas, dashboards, experiments, investigations, playbooks |
 | Design | `product-development/design/CLAUDE.md` | Design rationale (artifacts live in Figma, linked from feature-index) |
+| Software factory | `product-development/factory/CLAUDE.md` | Signals, prioritization, the PM-eng split, code review gates, the weekly watch read. Run `/software-factory` |
 | Team | `team/` | Onboarding guides, retros, adoption playbook |
 
 ## Three Rules

@@ -58,6 +58,13 @@ For small changes (bug fixes, copy updates): `/feature-launch-gate {feature-name
 - [ ] Launch email in `product/launch-emails/` (if customer-facing)
 - [ ] Sales enablement updated in `product/sales-enablement/` (if it changes the pitch)
 
+### Watch (if the team runs the software factory)
+- [ ] Feature is on `factory/factory-config.yaml#watch.features` with its 3 numbers named (usage, retention, and thumbs-down for AI features or a quality number otherwise)
+- [ ] Each of the 3 numbers has a metric file in `analytics/metrics/{area}/` and a canonical query
+- [ ] The feature's user-facing flows are in scope for the Sentry alert rules, and `alerts.owner` is a named person
+- [ ] AI features have an Arize eval project named in `watch.evals`
+- [ ] Any theme in `factory/themes.yaml` this launch answers is set to `shipped`, so the watch read checks it held
+
 ### Navigation
 - [ ] All new files have entries in their folder's CLAUDE.md
 - [ ] `product-development/CLAUDE.md` updated if new folders were created

@@ -41,3 +41,6 @@ mayer-tweet-timestamps.md
 *.key
 *.pem
 secrets/
+
+# Software factory raw exports (support CSVs, feedback dumps): may hold PII, only digests are checked in
+product-development/factory/intake/raw/

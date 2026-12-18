@@ -36,9 +36,11 @@ Your `.claude/skills/` is shared between personal and team skills. If you have a
 **Fix before upgrade:**
 
 1. List your existing skills: `ls .claude/skills/`
-2. For any name in this list — `customer-call-summary`, `decision-log-entry`, `feature-launch-gate`, `freshness-check`, `weekly-synthesis`, `portfolio-pulse` — rename your personal version: `mv .claude/skills/customer-call-summary .claude/skills/customer-call-summary-personal/`
+2. For any name in this list (`customer-call-summary`, `decision-log-entry`, `feature-launch-gate`, `freshness-check`, `weekly-synthesis`, `portfolio-pulse`, `software-factory`), rename your personal version: `mv .claude/skills/customer-call-summary .claude/skills/customer-call-summary-personal/`
 3. Update the `name:` field in the frontmatter to match (`name: customer-call-summary-personal`)
 4. Now run `/upgrade-to-team-os`
+
+The same goes for the software factory. If your PM OS has its own factory skill under the name `software-factory`, rename yours to `software-factory-pm` before the upgrade. The two do different jobs. Yours runs one PM's projects. The team's runs one signals channel, one ranking and one watch read for everyone, so keep both.
 
 If you want to *replace* the team skill with your personal version permanently, do step 2/3 in reverse — rename the team skill after install. But honestly: the team skills are a lower bar than your personal ones; consider keeping both with namespaced names so cross-team consistency holds.
 

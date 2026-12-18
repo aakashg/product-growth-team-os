@@ -8,7 +8,7 @@ Team resources, onboarding guides, and retrospectives.
 |--------|-------------|
 | `onboarding-guides/` | Role-specific onboarding for new team members |
 | `retros/` | Team retrospective summaries — named by date |
-| `adoption-playbook.md` | Slack pitch, demo script, weekly rituals, multi-team rollout |
+| `adoption-playbook.md` | Slack pitch, demo script, weekly rituals, multi-team rollout, software factory rollout |
 
 ## Onboarding Guides
 

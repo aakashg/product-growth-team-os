@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# TEAM REVIEW CONSTITUTION (template). Copy to the root of your product's code repo as .coderabbit.yaml.
+# /software-factory "Set up" copies it for you and swaps the generic risky paths for your repo's real ones.
+#
+# Based on the constitution in github.com/aakashg/ship-to-production-kit (.coderabbit.yaml).
+# The team version adds two things a single-PM repo doesn't need:
+#   1. The PM column. PMs and their agents may draft PRs for some paths (pm-eng-contract.md).
+#      A PM-drafted PR that wanders outside that column is flagged.
+#   2. The Sentry rule. Nobody deletes the line that sends an alert to make the alert go quiet.
+#
+# Two halves:
+#   Conventions: CLAUDE.md and .claude/rules/ (read through knowledge_base.code_guidelines), plus path_instructions.
+#   Strictness:  profile, auto_approvals and the high-risk overrides.
+#
+# What CodeRabbit does: reviews, requests changes, approves low-risk PRs, withholds approval on high-risk paths.
+# What it can't do: merge, or make a named human review. GitHub does those:
+#   - .github/CODEOWNERS names the human for each high-risk path
+#   - branch protection on main: "Require review from Code Owners" and the "CodeRabbit" status check
+#
+# Keep these in sync when you change a risky path:
+#   auto_approvals.overrides below, path_instructions below, .github/CODEOWNERS, and the eng-only column of
+#   pm-eng-contract.md in the Team OS.
+#
+# Validate after every edit against https://coderabbit.ai/integrations/schema.v2.json
+
+language: en-US
+tone_instructions: "Direct and brief. Say what is wrong, why it matters, and the fix. No praise, no nitpicks."
+
+reviews:
+  # chill = balanced. Start here so the coding agent and the reviewer don't burn tokens arguing about style.
+  profile: chill
+
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: major       # minor and nit findings are advice, they never block
+    max_merge_risk: low                # moderate or above waits for a human
+    allow_author_approval: false       # the coding agent can't approve its own PR
+    overrides:
+      # High-risk paths: CodeRabbit never approves, a code owner must. One matching file holds the whole PR.
+      # REPLACE-WITH-REAL-PATHS: /software-factory adds your repo's real risky folders here.
+      - enabled: false
+        paths:
+          - "infra/**"
+          - "**/*.tf"
+          - "**/migrations/**"
+          - "**/auth/**"
+          - "**/billing/**"
+          - "**/payments/**"
+          - "**/secrets/**"
+          - ".github/**"
+          - ".claude/**"
+          - "CLAUDE.md"
+          - ".coderabbit.yaml"
+
+  merge_risk_instructions: |
+    Low risk: docs, tests, UI copy and styling, empty and loading states, logging and Sentry tags,
+    small bug fixes confined to one module with a test.
+    Moderate or higher: new endpoints or changed API contracts, logic without tests, changes spanning
+    several services, new dependencies, changes to error handling or retries.
+    High or critical: authentication and authorization, payments and billing, database schema or migrations,
+    infrastructure, secrets, data deletion, sample rates or PII settings, anything that touches user data at scale.
+
+  request_changes_workflow: true
+  high_level_summary: true
+  review_status: true
+  commit_status: true                  # require this status in branch protection so PRs can't merge mid-review
+  collapse_walkthrough: true
+  poem: false
+  sequence_diagrams: false
+  estimate_code_review_effort: true
+  suggested_reviewers: true
+  auto_assign_reviewers: false         # CODEOWNERS assigns humans for high-risk paths
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true      # re-review every push so agent and reviewer can loop
+    auto_pause_after_reviewed_commits: 0
+    base_branches:
+      - main
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!**/poetry.lock"
+    - "!**/*.min.js"
+    - "!dist/**"
+    - "!build/**"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Block on: security issues, secrets in code, data loss, breaking API changes, new logic without tests,
+        a client mistake returned as a 5xx.
+        Block if the diff removes a Sentry captureException, captureMessage or logger.error call without
+        replacing it. An expected case should lower the level to warning and add a tag, not go silent.
+        Comment, don't block: naming, small refactors, comments and docs, lint-level style.
+        Ignore: personal taste, import order, formatting the formatter handles.
+        Don't repeat a point already raised in this PR. Prefer one clear fix over a list of options.
+        If the PR fixes a bug, check it adds the guard that stops the bug coming back (a test, plus a lint
+        or a rule line when a test alone wouldn't catch it). Comment if the guard is missing.
+    - path: "**/*.{test,spec}.*"
+      instructions: "Tests must assert behavior, not implementation. Flag deleted, skipped or weakened tests as blocking."
+    # REPLACE-WITH-REAL-PATHS: one entry per real risky folder in your repo, same wording style as below.
+    - path: "{infra/**,**/*.tf}"
+      instructions: |
+        HIGH RISK. Review every resource for blast radius, cost, public exposure and IAM scope.
+        Flag anything that touches prod networking, databases or secrets. A code owner must approve.
+    - path: "**/migrations/**"
+      instructions: "HIGH RISK. Check reversibility, locking on large tables, and data loss. A code owner must approve."
+    - path: "**/auth/**"
+      instructions: "HIGH RISK. Check authentication, authorization, session and token handling. A code owner must approve."
+    - path: "{**/billing/**,**/payments/**}"
+      instructions: "HIGH RISK. Check money math, idempotency, rounding, refunds and webhook retries. A code owner must approve."
+    - path: "{.github/**,.claude/**,CLAUDE.md,.coderabbit.yaml}"
+      instructions: "HIGH RISK. These files control review, merge and agent rules. Flag any weakening of a risk path or a rule. A code owner must approve."
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Imperative mood, under 72 characters, says what changed."
+    description:
+      mode: warning
+    custom_checks:
+      - name: "Risk bucket stated"
+        mode: warning
+        instructions: |
+          The PR description must say LOW or HIGH risk with a one-line reason. Fail if it is missing.
+      - name: "Bug fixes have a test"
+        mode: error
+        instructions: |
+          If the PR is described as a bug fix, it must add or change a test that would have failed before the fix.
+          Fail otherwise. Pass for PRs that are not bug fixes.
+      - name: "PM-drafted PR stays in the PM column"
+        mode: warning
+        instructions: |
+          If the PR description says "PM-drafted" or the branch starts with "pm/", every changed file must match
+          one of these globs (the PM column of the team's pm-eng-contract.md):
+          REPLACE-WITH-PM-DRAFTABLE-GLOBS
+          Fail and list the files that don't match. Pass for PRs that are not PM-drafted.
+      - name: "Linked to the factory"
+        mode: warning
+        instructions: |
+          The PR description should link the ticket, and the Sentry issue if it fixes one.
+          Fail if a PR described as a fix links neither. Pass otherwise.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+      - ".claude/rules/*.md"

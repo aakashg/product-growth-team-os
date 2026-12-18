@@ -321,7 +321,7 @@ If sanitization removes >70% of body content, suggest skipping the skill (better
 
 ### 3.5 Skill-Name Collisions
 
-If a personal skill name collides with a canonical Team OS skill (`customer-call-summary`, `decision-log-entry`, `feature-launch-gate`, `freshness-check`, `weekly-synthesis`, `portfolio-pulse`):
+If a personal skill name collides with a canonical Team OS skill (`customer-call-summary`, `decision-log-entry`, `feature-launch-gate`, `freshness-check`, `weekly-synthesis`, `portfolio-pulse`, `software-factory`):
 
 1. **Default:** install the canonical Team OS skill **with full content** (not a stub). Namespace the personal version as `{name}-personal`.
 2. **Alternative:** offer to keep the personal version as the team's canonical (replaces the canonical install).
@@ -493,8 +493,10 @@ Required:
 - `freshness-check`
 - `weekly-synthesis`
 - `portfolio-pulse`
+- `software-factory` (folder + `templates/`)
 
 Plus:
+- `product-development/factory/`: copy `CLAUDE.md`, `factory-config.yaml`, `working-agreement.md`, `pm-eng-contract.md`, `code-step.md`, `watch/watch-setup.md` and the folder `CLAUDE.md` files. Copy `themes.yaml` with `themes: {}` and leave out the dated example runs in `intake/`, `prioritization/` and `watch/weekly/`. If the PM OS already has a filled `pm-eng-contract.md`, keep theirs.
 - `.claude/agents/onboarding.md`
 - `.claude/commands/customer-call.md`
 - `.claude/hooks/session-start.json` (or .md per the canonical Team OS)
@@ -572,6 +574,8 @@ Verify each of these exists with non-stub content (>20 lines):
 - `{output}/.claude/skills/freshness-check/SKILL.md`
 - `{output}/.claude/skills/weekly-synthesis/SKILL.md`
 - `{output}/.claude/skills/portfolio-pulse/SKILL.md`
+- `{output}/.claude/skills/software-factory/SKILL.md`
+- `{output}/product-development/factory/factory-config.yaml`
 - `{output}/.claude/agents/onboarding.md`
 - `{output}/.claude/commands/customer-call.md`
 - `{output}/CLAUDE.md`
